@@ -1,0 +1,68 @@
+"""posthog: common utilities for managing PostHog resources.
+
+Use it pinned by commit:
+
+    bazel_dep(name = "posthog", version = "0.0.0")
+    git_override(
+        module_name = "posthog",
+        commit = "<commit>",
+        remote = "https://github.com/benbirt/posthog.git",
+    )
+
+See README.md.
+"""
+
+module(name = "posthog")
+
+# What a consumer's build uses: rules_js runs the tools posthog_insights
+# generates, and rules_tofu carries //dashboard to the consumer's tf_deploy.
+bazel_dep(name = "aspect_rules_js", version = "3.6.1")
+bazel_dep(name = "bazel_skylib", version = "1.9.0")
+bazel_dep(name = "rules_tofu", version = "0.7.0")
+
+# The provider //dashboard needs. main.tf sets only a floor, since the
+# consumer's own lock chooses the version it deploys with; the lock beside it
+# is what this repository validates against. After changing main.tf, rewrite
+# the lock with:
+#   bazel run @tf_providers//:pin
+tf_providers = use_extension("@rules_tofu//tf/providers:extensions.bzl", "tf_providers")
+tf_providers.from_lock(lock_file = "//dashboard:.terraform.lock.hcl")
+use_repo(tf_providers, "tf_providers")
+
+# Everything below is for this repository's own tests and tools.
+
+# Formatting and Starlark lint from benbirt/bazel-style: bazel run
+# //tools:format, //tools:format.check and //tools:lint.
+bazel_dep(name = "bazel_style", version = "0.0.0", dev_dependency = True)
+git_override(
+    module_name = "bazel_style",
+    commit = "bc60126ccfc3e45b9ef984771b8a34457aea0dbd",
+    remote = "https://github.com/benbirt/bazel-style.git",
+)
+
+bazel_dep(name = "aspect_rules_ts", version = "3.10.1", dev_dependency = True)
+bazel_dep(name = "bazel_lib", version = "3.8.0", dev_dependency = True)
+bazel_dep(name = "rules_nodejs", version = "6.7.7", dev_dependency = True)
+
+node = use_extension("@rules_nodejs//nodejs:extensions.bzl", "node", dev_dependency = True)
+node.toolchain(node_version = "24.22.1")
+
+# pnpm, run through Bazel to change dependencies:
+#   bazel run -- @pnpm//:pnpm --dir $PWD add --save-dev --save-exact --lockfile-only <package>
+pnpm = use_extension("@aspect_rules_js//npm:extensions.bzl", "pnpm", dev_dependency = True)
+pnpm.pnpm(pnpm_version_from = "//:package.json")
+use_repo(pnpm, "pnpm")
+
+npm = use_extension("@aspect_rules_js//npm:extensions.bzl", "npm", dev_dependency = True)
+npm.npm_translate_lock(
+    name = "npm",
+    pnpm_lock = "//:pnpm-lock.yaml",
+)
+use_repo(npm, "npm")
+
+typescript = use_extension("@aspect_rules_ts//ts:extensions.bzl", "typescript", dev_dependency = True)
+typescript.deps(version_from = "//:package.json")
+use_repo(typescript, "npm_typescript")
+
+tofu = use_extension("@rules_tofu//toolchain:extensions.bzl", "tofu", dev_dependency = True)
+use_repo(tofu, "tofu_toolchains")

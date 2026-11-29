@@ -1,0 +1,213 @@
+{
+  "visitors": {
+    "name": "Visitors per day",
+    "description": "Unique visitors each day.",
+    "tile": {
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 5
+    },
+    "query": {
+      "kind": "InsightVizNode",
+      "source": {
+        "kind": "TrendsQuery",
+        "dateRange": {
+          "date_from": "-90d"
+        },
+        "properties": [
+          {
+            "type": "event",
+            "key": "$host",
+            "operator": "exact",
+            "value": "example.com"
+          }
+        ],
+        "interval": "day",
+        "series": [
+          {
+            "kind": "EventsNode",
+            "event": "$pageview",
+            "math": "dau"
+          }
+        ]
+      }
+    }
+  },
+  "referrers": {
+    "name": "Page views, by referrer",
+    "description": "Page views by the site that linked here.",
+    "tile": {
+      "x": 6,
+      "y": 0,
+      "w": 6,
+      "h": 5
+    },
+    "query": {
+      "kind": "InsightVizNode",
+      "source": {
+        "kind": "TrendsQuery",
+        "dateRange": {
+          "date_from": "-90d"
+        },
+        "properties": [
+          {
+            "type": "event",
+            "key": "$host",
+            "operator": "exact",
+            "value": "example.com"
+          }
+        ],
+        "interval": "day",
+        "series": [
+          {
+            "kind": "EventsNode",
+            "event": "$pageview",
+            "math": "total"
+          }
+        ],
+        "breakdownFilter": {
+          "breakdown": "$referring_domain",
+          "breakdown_type": "event"
+        },
+        "trendsFilter": {
+          "display": "ActionsBarValue"
+        }
+      }
+    }
+  },
+  "seconds": {
+    "name": "Seconds played",
+    "description": "Average seconds per play, by track, each week. Simulated plays are left out.",
+    "tile": {
+      "x": 0,
+      "y": 5,
+      "w": 6,
+      "h": 5
+    },
+    "query": {
+      "kind": "InsightVizNode",
+      "source": {
+        "kind": "TrendsQuery",
+        "dateRange": {
+          "date_from": "-90d"
+        },
+        "properties": [
+          {
+            "type": "event",
+            "key": "$host",
+            "operator": "exact",
+            "value": "example.com"
+          },
+          {
+            "type": "event",
+            "key": "simulated",
+            "operator": "is_not_set"
+          }
+        ],
+        "interval": "week",
+        "series": [
+          {
+            "kind": "EventsNode",
+            "event": "played",
+            "math": "avg",
+            "math_property": "seconds"
+          }
+        ],
+        "breakdownFilter": {
+          "breakdown": "track",
+          "breakdown_type": "event"
+        }
+      }
+    }
+  },
+  "actions": {
+    "name": "Sign-ups and plays",
+    "description": "Sign-ups and plays each week.",
+    "tile": {
+      "x": 6,
+      "y": 5,
+      "w": 6,
+      "h": 5
+    },
+    "query": {
+      "kind": "InsightVizNode",
+      "source": {
+        "kind": "TrendsQuery",
+        "dateRange": {
+          "date_from": "-90d"
+        },
+        "properties": [
+          {
+            "type": "event",
+            "key": "$host",
+            "operator": "exact",
+            "value": "example.com"
+          }
+        ],
+        "interval": "week",
+        "series": [
+          {
+            "kind": "EventsNode",
+            "event": "signed_up",
+            "math": "total"
+          },
+          {
+            "kind": "EventsNode",
+            "event": "played",
+            "math": "total"
+          }
+        ]
+      }
+    }
+  },
+  "funnel": {
+    "name": "From visit to play",
+    "description": "Of each day's visitors, how many signed up and played.",
+    "tile": {
+      "x": 0,
+      "y": 10,
+      "w": 12,
+      "h": 6
+    },
+    "query": {
+      "kind": "InsightVizNode",
+      "source": {
+        "kind": "FunnelsQuery",
+        "dateRange": {
+          "date_from": "-90d"
+        },
+        "properties": [
+          {
+            "type": "event",
+            "key": "$host",
+            "operator": "exact",
+            "value": "example.com"
+          }
+        ],
+        "series": [
+          {
+            "kind": "EventsNode",
+            "event": "$pageview",
+            "custom_name": "Visited"
+          },
+          {
+            "kind": "EventsNode",
+            "event": "signed_up",
+            "custom_name": "Signed up"
+          },
+          {
+            "kind": "EventsNode",
+            "event": "played",
+            "custom_name": "Played"
+          }
+        ],
+        "funnelsFilter": {
+          "funnelWindowInterval": 1,
+          "funnelWindowIntervalUnit": "day",
+          "funnelOrderType": "ordered"
+        }
+      }
+    }
+  }
+}

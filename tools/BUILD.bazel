@@ -1,0 +1,7 @@
+load("@bazel_style//:defs.bzl", "style")
+
+# bazel run //tools:format formats every git-tracked file, with the formatters
+# and settings of benbirt/bazel-style; //tools:format.check only checks, and
+# //tools:lint lints the Starlark. OpenTofu files are formatted with the tofu
+# this repository already has, from rules_tofu.
+style(terraform = "@rules_tofu//tofu")

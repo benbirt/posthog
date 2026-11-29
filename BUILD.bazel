@@ -1,0 +1,26 @@
+load("@aspect_rules_js//js:defs.bzl", "js_library")
+load("@aspect_rules_js//npm:defs.bzl", "npm_link_package")
+load("@aspect_rules_ts//ts:defs.bzl", "ts_config")
+load("@npm//:defs.bzl", "npm_link_all_packages")
+
+npm_link_all_packages(name = "node_modules")
+
+# //dashboard:pkg linked as a site links it, for //example.
+npm_link_package(
+    name = "node_modules/@benbirt/posthog-dashboard",
+    src = "//dashboard:pkg",
+    visibility = ["//example:__pkg__"],
+)
+
+ts_config(
+    name = "tsconfig",
+    src = "tsconfig.json",
+    visibility = ["//example:__pkg__"],
+)
+
+# Marks //example's compiled JavaScript as ES modules for Node.
+js_library(
+    name = "package_json",
+    srcs = ["package.json"],
+    visibility = ["//example:__pkg__"],
+)

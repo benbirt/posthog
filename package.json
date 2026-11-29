@@ -1,0 +1,10 @@
+{
+  "name": "posthog",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "typescript": "7.0.2"
+  }
+}
