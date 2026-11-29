@@ -168,8 +168,10 @@ bazel run //tools:format
 bazel run //tools:lint
 ```
 
-The CI job `test` runs the same checks, using `//tools:format.check` instead of
-`//tools:format`. Formatting and Starlark lint come from `benbirt/bazel-style`.
+The CI job `test` delegates to `benbirt/github-infra`'s `bazel-ci` action,
+which runs `actionlint` over the workflows, `bazel test //...`,
+`//tools:format.check` and `//tools:lint`. Formatting and Starlark lint come
+from `benbirt/bazel-style`.
 
 `example/` is the test suite:
 

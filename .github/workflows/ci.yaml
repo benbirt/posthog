@@ -1,5 +1,9 @@
 name: CI
 
+# Runs actionlint over the workflows, bazel test //..., //tools:format.check
+# and //tools:lint via benbirt/github-infra/.github/actions/bazel-ci. The job
+# is named test because the repository's ruleset requires that check.
+
 on:
   push:
     branches: [main]
@@ -14,25 +18,7 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  # The ruleset on main requires this job by name ("test").
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
-        with:
-          bazelisk-cache: true
-          disk-cache: ${{ github.workflow }}
-          repository-cache: true
-      # Building validates //dashboard as //example calls it.
-      - run: bazel build //...
-      - run: bazel test //...
-      # Every git-tracked file, with the formatters and settings of
-      # benbirt/bazel-style.
-      - name: Check formatting
-        run: bazel run //tools:format.check
-      # buildifier's lint checks over every Starlark file.
-      - name: Lint Starlark
-        run: bazel run //tools:lint
+      - uses: benbirt/github-infra/.github/actions/bazel-ci@3bb253c052bc4a8b582a279b43329feeca0923fe # v2.1.0
