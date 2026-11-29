@@ -1,0 +1,34 @@
+load("@aspect_rules_js//npm:defs.bzl", "npm_package")
+load("@rules_tofu//tf:defs.bzl", "tf_library")
+
+exports_files(["defs.bzl"])
+
+# The query builders and their types, and the functions posthog_insights
+# runs. A site links it as @benbirt/posthog-dashboard:
+#
+#   npm_link_package(
+#       name = "node_modules/@benbirt/posthog-dashboard",
+#       src = "@posthog//dashboard:pkg",
+#   )
+npm_package(
+    name = "pkg",
+    srcs = [
+        "index.d.ts",
+        "index.js",
+        "node.d.ts",
+        "node.js",
+        "package.json",
+    ],
+    package = "@benbirt/posthog-dashboard",
+    visibility = ["//visibility:public"],
+)
+
+# The dashboard as an OpenTofu module. A site's tf_deploy takes it in deps and
+# calls it by module_source.
+tf_library(
+    name = "dashboard",
+    srcs = ["main.tf"],
+    module_source = "git::https://github.com/benbirt/posthog.git//dashboard",
+    providers = ["@tf_providers//posthog/posthog"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,54 @@
+load("@aspect_rules_js//js:defs.bzl", "js_test")
+load("@aspect_rules_ts//ts:defs.bzl", "ts_project")
+load("@bazel_lib//lib:diff_test.bzl", "diff_test")
+load("@rules_tofu//tf:defs.bzl", "tf_deploy")
+load("//dashboard:defs.bzl", "posthog_insights")
+
+# A consumer in miniature, which is also the tests: everything a site's
+# package holds, built with this checkout.
+
+# Compiling it checks the types: insights.ts ends with uses they must refuse.
+ts_project(
+    name = "lib",
+    srcs = ["insights.ts"],
+    declaration = True,
+    tsconfig = "//:tsconfig",
+    deps = [
+        "//:node_modules/@benbirt/posthog-dashboard",
+        "//:node_modules/@types/node",
+    ],
+)
+
+posthog_insights(
+    name = "insights",
+    data = ["//:package_json"],
+    lib = ":lib",
+    project = "1",
+)
+
+# The queries the builders write, pinned. After an intentional change:
+#   bazel build //example:insights && cp bazel-bin/example/insights.json example/insights.golden.json
+diff_test(
+    name = "insights_test",
+    file1 = ":insights",
+    file2 = "insights.golden.json",
+)
+
+js_test(
+    name = "check_test",
+    data = [
+        ":lib",
+        "//:node_modules/@benbirt/posthog-dashboard",
+        "//:package_json",
+    ],
+    entry_point = "check_test.mjs",
+)
+
+# Validates the dashboard module as a site calls it.
+tf_deploy(
+    name = "example",
+    srcs = ["main.tf"],
+    data = [":insights"],
+    providers = ["@tf_providers//posthog/posthog"],
+    deps = ["//dashboard"],
+)
