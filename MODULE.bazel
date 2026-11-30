@@ -17,7 +17,7 @@ module(name = "posthog")
 # What a consumer's build uses: rules_js runs the tools posthog_insights
 # generates, and rules_tofu carries //dashboard to the consumer's tf_deploy.
 bazel_dep(name = "aspect_rules_js", version = "3.6.1")
-bazel_dep(name = "bazel_skylib", version = "1.9.0")
+bazel_dep(name = "bazel_skylib", version = "1.9.2")
 bazel_dep(name = "rules_tofu", version = "0.7.0")
 
 # The provider //dashboard needs. main.tf sets only a floor, since the
