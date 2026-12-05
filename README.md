@@ -170,8 +170,9 @@ bazel run //tools:lint
 
 The CI job `test` delegates to `benbirt/github-infra`'s `bazel-ci` action,
 which runs `actionlint` over the workflows, `bazel test //...`,
-`//tools:format.check` and `//tools:lint`. Formatting and Starlark lint come
-from `benbirt/bazel-style`.
+`//tools:format.check` and `//tools:lint`. Formatting, Starlark lint and the
+shared Bazel settings in `tools/shared.bazelrc` come from
+`benbirt/bazel-style`.
 
 `example/` is the test suite:
 

@@ -31,8 +31,9 @@ use_repo(tf_providers, "tf_providers")
 
 # Everything below is for this repository's own tests and tools.
 
-# Formatting and Starlark lint from benbirt/bazel-style: bazel run
-# //tools:format, //tools:format.check and //tools:lint.
+# Formatting, Starlark lint and shared Bazel settings from benbirt/bazel-style:
+# bazel run //tools:format, //tools:format.check, //tools:lint and
+# //tools:bazelrc.
 bazel_dep(name = "bazel_style", version = "0.0.0", dev_dependency = True)
 git_override(
     module_name = "bazel_style",
