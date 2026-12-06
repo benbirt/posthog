@@ -1,10 +1,10 @@
 # Weekly version updates, one pull request per ecosystem.
-# dependabot-auto-merge.yaml in https://github.com/benbirt/github-infra turns
+# dependabot-auto-merge.yml in https://github.com/benbirt/github-infra turns
 # on auto-merge so they merge once CI passes, and each consumer picks them up
 # through its own Bazel updates pull request.
 #
 # Not covered here: .bazelversion, the Bazel modules and the Node version,
-# which scheduled-bazel-updates.yaml in benbirt/github-infra advances.
+# which scheduled-bazel-updates.yml in benbirt/github-infra advances.
 version: 2
 updates:
   # package.json and pnpm-lock.yaml: TypeScript and Node's types, for //example.
