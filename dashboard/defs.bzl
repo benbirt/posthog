@@ -45,20 +45,20 @@ def posthog_insights(
             "write(INSIGHTS, process.argv[2]);",
             "",
         ],
-        **kwargs
+        **kwargs,
     )
     js_binary(
         name = name + ".write",
         data = deps,
         entry_point = name + ".write.mjs",
-        **kwargs
+        **kwargs,
     )
     js_run_binary(
         name = name,
         outs = [name + ".json"],
         args = ["$(rootpath %s.json)" % name],
         tool = name + ".write",
-        **kwargs
+        **kwargs,
     )
 
     write_file(
@@ -70,11 +70,11 @@ def posthog_insights(
             "process.exit((await check(INSIGHTS, { project: %s })) ? 0 : 1);" % json.encode(project),
             "",
         ],
-        **kwargs
+        **kwargs,
     )
     js_binary(
         name = name + ".check",
         data = deps,
         entry_point = name + ".check.mjs",
-        **kwargs
+        **kwargs,
     )
