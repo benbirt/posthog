@@ -37,7 +37,7 @@ use_repo(tf_providers, "tf_providers")
 bazel_dep(name = "bazel_style", version = "0.0.0", dev_dependency = True)
 git_override(
     module_name = "bazel_style",
-    commit = "ff155cf14774d7cd931f728e3b0453df910915bb",
+    commit = "6a8778de11821d02e2bbca76f85b49305559cab6",
     remote = "https://github.com/benbirt/bazel-style.git",
 )
 
