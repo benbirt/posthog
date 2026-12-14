@@ -1,7 +1,23 @@
 load("@aspect_rules_js//npm:defs.bzl", "npm_package")
+load("@bazel_skylib//:bzl_library.bzl", "bzl_library")
 load("@rules_tofu//tf:defs.bzl", "tf_library")
 
-exports_files(["defs.bzl"])
+bzl_library(
+    name = "defs",
+    srcs = ["defs.bzl"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "@aspect_rules_js//js:defs",
+        "@bazel_skylib//rules:write_file",
+    ],
+)
+
+# Fails to build if :defs does not list everything defs.bzl loads.
+starlark_doc_extract(
+    name = "defs_doc",
+    src = "defs.bzl",
+    deps = [":defs"],
+)
 
 # The query builders and their types, and the functions posthog_insights
 # runs. A site links it as @benbirt/posthog-dashboard:
